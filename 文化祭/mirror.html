@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鏡面世界（裏校舎）</title>
+  <style>
+    /* === 1. 基本スタイル === */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      transition: background-color 0.5s ease;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    h1 { font-size: 1.3rem; margin-bottom: 12px; color: #1e293b; }
+    h2 { font-size: 1.1rem; margin-bottom: 12px; color: #334155; }
+    p {
+      line-height: 1.6;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      color: #475569;
+      white-space: pre-line;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #2563eb;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .info-box {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 12px;
+      margin-bottom: 16px;
+      border-radius: 4px;
+    }
+
+    .info-code {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #1d4ed8;
+      letter-spacing: 0.05em;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    input[type="text"]:focus { outline: 2px solid #2563eb; border-color: transparent; }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background-color: #1d4ed8; }
+    button.sub-btn { background-color: #64748b; margin-top: 8px; }
+    button.sub-btn:hover { background-color: #475569; }
+
+    .error {
+      color: #ef4444;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      text-align: center;
+      min-height: 1.2em;
+    }
+
+    /* === 2. テーマ：鏡面世界（1周目：表 / 2周目：裏） === */
+    body.theme-D { background-color: #130b24; }
+    body.theme-D * { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    body.theme-D .card {
+      background: #1e1236;
+      border: 1px solid #a855f7;
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.35);
+    }
+    body.theme-D h1, body.theme-D h2 { color: #f3e8ff; }
+    body.theme-D p { color: #d8b4fe; }
+    body.theme-D .status-bar { color: #c084fc; border-bottom-color: #4c1d95; }
+    body.theme-D input[type="text"] {
+      background: #0f081c;
+      color: #f3e8ff;
+      border-color: #7e22ce;
+    }
+    body.theme-D button { background-color: #7e22ce; }
+    body.theme-D button:hover { background-color: #9333ea; }
+    body.theme-D button.sub-btn { background-color: #475569; }
+    body.theme-D button.sub-btn:hover { background-color: #64748b; }
+    body.theme-D #screen-game.active { animation: mirrorEnter 0.8s ease; }
+
+    @keyframes mirrorEnter {
+      from { opacity: 0; filter: blur(8px); }
+      to   { opacity: 1; filter: blur(0); }
+    }
+
+    body.theme-D.mirror-back { background-color: #050814; }
+    body.theme-D.mirror-back .card {
+      background: #0d1326;
+      border-color: #38bdf8;
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.3), inset 0 0 18px rgba(168, 85, 247, 0.2);
+    }
+    body.theme-D.mirror-back .status-bar {
+      flex-direction: row-reverse;
+      color: #7dd3fc;
+      border-bottom-color: #1e3a5f;
+    }
+    body.theme-D.mirror-back input[type="text"] {
+      background: #060914;
+      border-color: #0284c7;
+    }
+    body.theme-D.mirror-back button { background-color: #0369a1; }
+    body.theme-D.mirror-back button:hover { background-color: #0284c7; }
+
+    /* === 3. 画像枠・記録一覧・QR枠・不正解シェイク === */
+    .quest-image {
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      transition: transform 0.6s ease;
+    }
+    .quest-image.mirror-target { transform: scaleX(-1); }
+
+    .log-box {
+      margin-top: 16px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      font-size: 0.85rem;
+    }
+    .log-box summary { cursor: pointer; font-weight: 600; color: #e9d5ff; user-select: none; }
+    .log-item {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .log-item strong { color: #fde68a; letter-spacing: 0.08em; }
+    body.theme-D.mirror-back .log-box { border-color: rgba(56, 189, 248, 0.4); }
+    body.theme-D.mirror-back .log-box summary { color: #bae6fd; }
+
+    /* カメラUI（Html5QrcodeScanner）を暗い背景でも見やすく調整 */
+    #reader {
+      border: none !important;
+      color: #e9d5ff;
+      font-size: 0.85rem;
+    }
+    #reader a { color: #c084fc; }
+    #reader button {
+      margin-top: 6px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+    #reader select {
+      max-width: 100%;
+      padding: 6px;
+      border-radius: 4px;
+      margin: 6px 0;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .card.fx-shake { animation: shake 0.35s ease; }
+
+    /* === 4. 演出：鏡割れ＆引き込み === */
+    #mirror-fx {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      overflow: hidden;
+    }
+    #mirror-fx.active { display: block; }
+
+    #mirror-fx .fx-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+    }
+    #mirror-fx.active .fx-flash { animation: fxFlash 0.45s ease-out forwards; }
+    @keyframes fxFlash {
+      0%   { opacity: 0; }
+      12%  { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+
+    #mirror-fx .fx-cracks {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      filter: drop-shadow(0 0 8px rgba(192, 132, 252, 0.9));
+    }
+    #mirror-fx.active .fx-cracks { animation: fxCrack 1.05s ease-in forwards; }
+    @keyframes fxCrack {
+      0%   { opacity: 0; transform: scale(0.95); }
+      6%   { opacity: 1; transform: scale(1); }
+      48%  { opacity: 1; transform: scale(1.02); }
+      100% { opacity: 0; transform: scale(1.45); }
+    }
+
+    #mirror-fx .fx-vortex {
+      position: absolute;
+      inset: -50%;
+      background:
+        repeating-conic-gradient(from 0deg, rgba(192, 132, 252, 0.16) 0deg 6deg, transparent 6deg 22deg),
+        radial-gradient(circle, #2e1065 0%, #09031a 45%, #020108 75%);
+      opacity: 0;
+    }
+    #mirror-fx.active .fx-vortex { animation: fxVortex 2.1s ease-in-out forwards; }
+    @keyframes fxVortex {
+      0%   { opacity: 0; transform: scale(2.3) rotate(0deg); }
+      50%  { opacity: 1; transform: scale(1) rotate(95deg); }
+      60%  { opacity: 1; transform: scale(0.96) rotate(110deg); }
+      100% { opacity: 0; transform: scale(0.85) rotate(145deg); }
+    }
+
+    .fx-shard {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--w, 80px);
+      height: var(--h, 80px);
+      background: linear-gradient(135deg, rgba(255,255,255,0.75), rgba(192,132,252,0.28) 55%, rgba(255,255,255,0.12));
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+      opacity: 0;
+      animation: shardFly 1.15s cubic-bezier(0.2, 0.7, 0.3, 1) var(--d, 0.35s) forwards;
+    }
+    @keyframes shardFly {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(0deg); }
+      14%  { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(2.5) rotate(var(--rot)); }
+    }
+
+    .card.fx-suck { animation: cardSuck 1.12s cubic-bezier(0.5, 0, 0.9, 0.4) forwards; }
+    @keyframes cardSuck {
+      0%   { transform: perspective(900px) translate(0, 0) scale(1); filter: blur(0); opacity: 1; }
+      8%   { transform: perspective(900px) translate(-8px, 4px) rotate(-1.5deg) scale(1.02); }
+      16%  { transform: perspective(900px) translate(7px, -5px) rotate(1.5deg) scale(1.02); }
+      24%  { transform: perspective(900px) translate(-5px, -3px) rotate(-1deg) scale(1.03); }
+      36%  { transform: perspective(900px) translate(0, 0) scale(1.08); filter: blur(0); opacity: 1; }
+      100% { transform: perspective(900px) scale(2.9) rotateZ(-8deg); filter: blur(12px); opacity: 0; }
+    }
+
+    .card.fx-emerge { animation: cardEmerge 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes cardEmerge {
+      0%   { transform: perspective(900px) scale(0.55); filter: blur(10px); opacity: 0; }
+      100% { transform: perspective(900px) scale(1); filter: blur(0); opacity: 1; }
+    }
+
+    /* === 5. 演出：鏡面世界からの帰還（クリア） === */
+    #clear-fx {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      overflow: hidden;
+    }
+    #clear-fx.active { display: block; }
+
+    #clear-fx .clear-flash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, #ffffff 0%, #e0f2fe 45%, #f8fafc 100%);
+      opacity: 0;
+    }
+    #clear-fx.active .clear-flash { animation: clearFlash 1.55s ease-in-out forwards; }
+    @keyframes clearFlash {
+      0%   { opacity: 0; }
+      45%  { opacity: 0.98; }
+      60%  { opacity: 0.98; }
+      100% { opacity: 0; }
+    }
+
+    #clear-fx .clear-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 4px solid rgba(125, 211, 252, 0.9);
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.9);
+      opacity: 0;
+    }
+    #clear-fx.active .clear-ring { animation: clearRing 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes clearRing {
+      0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(22); }
+    }
+
+    .clear-particle {
+      position: absolute;
+      width: var(--s, 10px);
+      height: var(--s, 10px);
+      background: #ffffff;
+      border-radius: 2px;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.95), 0 0 24px rgba(125, 211, 252, 0.8);
+      opacity: 0;
+      animation: clearParticleUp 1.15s ease-out var(--d, 0.2s) forwards;
+    }
+    @keyframes clearParticleUp {
+      0%   { opacity: 0; transform: translate(0, 0) scale(0.4) rotate(45deg); }
+      25%  { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(135deg); }
+    }
+
+    .card.fx-return-out { animation: cardReturnOut 0.72s ease-in forwards; }
+    @keyframes cardReturnOut {
+      0%   { transform: scale(1); filter: brightness(1) blur(0); opacity: 1; }
+      100% { transform: scale(1.08); filter: brightness(2.2) blur(6px); opacity: 0; }
+    }
+
+    .card.fx-return-in { animation: cardReturnIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes cardReturnIn {
+      0%   { transform: translateY(18px) scale(0.95); filter: blur(6px); opacity: 0; }
+      100% { transform: translateY(0) scale(1); filter: blur(0); opacity: 1; }
+    }
+  </style>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body>
+
+  <div class="card">
+    <!-- 1. ゲーム画面 -->
+    <div id="screen-game" class="screen active">
+      <div class="status-bar">
+        <span id="display-code">CODE: D-1</span>
+        <span id="display-step">STEP: 1</span>
+      </div>
+
+      <h2 id="quest-title"></h2>
+      <p id="quest-text"></p>
+      <img id="quest-image" class="quest-image" src="" alt="" style="display:none;" onerror="this.style.display='none'">
+
+      <input type="text" id="answer-input" placeholder="答えを入力">
+      <button id="submit-btn" onclick="checkAnswer()">送信</button>
+
+      <!-- ロック時だけ表示されるQR読み取り枠 -->
+      <div id="qr-panel" style="display:none; margin-top: 8px;">
+        <button id="btn-open-qr" type="button" onclick="openQrScanner()">📷 QRコードを読み取る</button>
+        <button id="btn-close-qr" type="button" class="sub-btn" style="display:none;" onclick="closeQrScanner()">カメラを閉じる</button>
+        <button id="btn-scan-file" type="button" class="sub-btn" onclick="getAudioCtx(); document.getElementById('qr-file-input').click();">🖼️ 画像からQRを読み込む</button>
+        <input type="file" id="qr-file-input" accept="image/*" style="display:none;" onchange="scanQrFromFile(this)">
+        <div id="reader" style="margin-top: 12px;"></div>
+      </div>
+
+    
+      <div id="game-error" class="error"></div>
+
+      <!-- 解いた問題の記録一覧（折りたたみ） -->
+      <details id="log-box" class="log-box" style="display:none;">
+        <summary>これまでの記録を見る</summary>
+        <div id="log-list"></div>
+      </details>
+    </div>
+
+    <!-- 2. クリア画面 -->
+    <div id="screen-clear" class="screen">
+      <h1>シナリオクリア！</h1>
+      <p>鏡面世界から現実へ帰還しました。</p>
+
+      <div class="info-box">
+        <p style="margin: 0; font-size: 0.8rem; color: #475569;">次の推奨ルートコード</p>
+        <div id="next-code-display" class="info-code">---</div>
+      </div>
+
+      <button id="btn-next-scenario">次のシナリオへ進む</button>
+      <button class="sub-btn" onclick="resetToStart()">スタートに戻る</button>
+    </div>
+  </div>
+
+  <!-- 演出レイヤー：鏡割れ -->
+  <div id="mirror-fx" aria-hidden="true">
+    <div class="fx-flash"></div>
+    <div class="fx-vortex"></div>
+    <svg class="fx-cracks" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="rgba(255,255,255,0.92)" stroke-linecap="round">
+        <path d="M200 350 L170 260 L120 180 L60 70" stroke-width="3"/>
+        <path d="M200 350 L245 250 L310 150 L380 40" stroke-width="2.5"/>
+        <path d="M200 350 L285 330 L395 300" stroke-width="3"/>
+        <path d="M200 350 L260 440 L340 580 L385 690" stroke-width="2.5"/>
+        <path d="M200 350 L145 450 L70 590 L25 695" stroke-width="3"/>
+        <path d="M200 350 L105 370 L5 410" stroke-width="2.5"/>
+        <path d="M200 350 L195 210 L210 90 L190 0" stroke-width="2"/>
+        <path d="M200 350 L205 490 L190 610 L215 700" stroke-width="2"/>
+        <path d="M170 260 L245 250 L285 330 L260 440 L145 450 L105 370 Z" stroke-width="1.4" opacity="0.8"/>
+        <path d="M120 180 L195 210 L310 150" stroke-width="1.2" opacity="0.7"/>
+        <path d="M105 370 L170 260" stroke-width="1.2" opacity="0.65"/>
+        <path d="M285 330 L340 420 L260 440" stroke-width="1.2" opacity="0.65"/>
+        <path d="M145 450 L205 490 L260 440" stroke-width="1.2" opacity="0.65"/>
+      </g>
+    </svg>
+    <div id="fx-shards"></div>
+  </div>
+
+  <!-- 演出レイヤー：帰還（クリア） -->
+  <div id="clear-fx" aria-hidden="true">
+    <div class="clear-flash"></div>
+    <div class="clear-ring"></div>
+    <div id="clear-particles"></div>
+  </div>
+
+  <script>
+    // === 1. 台本データ（鏡面世界） ===
+    const SCENARIOS = {
+      D: {
+        title: "鏡面世界編",
+        steps: [
+          {
+            label: "導入",
+            title: "プロローグ",
+            text: "廊下の姿見の前に立つと、わずかに空気が揺らいだ。"
+            // ★最初にもQRを読ませたいなら下のコメントを外す
+            // , requireQr: "mirror_start_01", lockTitle: "探索開始", lockText: "ホワイトボード表面のQRコードを読み取って開始せよ。"
+          },
+
+          // --- 1周目（表） ---
+          { label: "Q1", 
+          title: "Q1：漢字の見方", 
+          text: "（※ここに4択の漢字クイズを入れる）\nテスト答え: ハンロン", 
+          answer: "ハンロン", 
+          saveLog: "表 Q1" ,
+          requireQr: "mq1_k8",
+          lockTitle: "次の目的地、：Q1",
+          lockText: "1か所目のQRコードを読み取って解放せよ。",
+          
+          },
+          { label: "Q2", 
+          title: "Q2：迷路", 
+          text: "矢印の向きに従って文字を拾え。⇒はグリッドの間に位置し、一方通行を意味する\nテスト答え: タンシュク", 
+          answer: "タンシュク", 
+          saveLog: "表 Q2" ,/* , image: "images/q2_maze.png" */ 
+          requireQr: "mq2_p4",
+          lockTitle: "次の目的地、：Q2",
+          lockText: "2か所目のQRコードを読み取って解放せよ。",
+          image:"images/Q2front.png"
+          },
+          { label: "Q3", 
+          title: "Q3：穴あきカード", 
+          text: "（※後でドラッグ式カードを組込）\nテスト答え: テノナカ", 
+          answer: "テノナカ", 
+          saveLog: "表 Q3" ,
+          requireQr: "mq3_r2",
+          lockTitle: "次の目的地：Q3",
+          lockText: "3か所目のQRコードを読み取って解放せよ。"
+          },
+          { label: "Q4", 
+          title: "Q4：時計の針", 
+          text: "解け。\nテスト答え: ヘンケン", 
+          answer: "ヘンケン", 
+          saveLog: "表 Q4", /* , image: "images/q4_clock.png" */ 
+          requireQr: "mq4_n8",
+          lockTitle: "次の目的地：Q4",
+          lockText: "4か所目のQRコードを読み取って解放せよ。",
+          image:"images/Q4front.png"
+          },
+          { label: "最終問題", 
+          title: "1周目の答え", 
+          text: "これまでの道筋をたどり【1・2・1・4文字目】をつなげろ。", 
+          answer: "ハンテン", 
+          openLog: true,
+          
+          },
+
+          // --- 反転演出（鏡越しに反転QRを1回スキャンして解放） ---
+          {
+            label: "???",
+            title: "世界が裏返る",
+            text: "足跡が、裏返る。\n戻りたければ――歩んできたすべての【反】を辿れ。",
+            phase: "back",
+            effect: "shatter",
+            requireQr: "mirror_back_9x4z",
+            lockTitle: "境界の扉",
+            lockText: "自分の姿が鏡の中にみえた。"
+          },
+
+          // --- 2周目（裏：その場で手元完結） ---
+          { label: "裏・Q1", title: "Q1：仲間はずれ（裏）", text: "（※表の裏返し問題を入れる）\nテスト答え: コウテイ", answer: "コウテイ", saveLog: "裏 Q1" },
+          { label: "裏・Q2", title: "Q2：迷路（裏）", text: "反転した盤面で、逆から道を探せ。\nテスト答え: コウキュウ", answer: "コウキュウ", saveLog: "裏 Q2",  /* , image: "images/q2_maze.png" */ },
+          { label: "裏・Q3", title: "Q3：穴あきカード（裏）", text: "（※後で裏返りカードを組込）\nテスト答え: テイアン", answer: "テイアン", saveLog: "裏 Q3" },
+          { label: "裏・Q4", title: "Q4：時計の針（裏）", text: "針も文字盤も鏡越しに読み直せ。\nテスト答え: ヘイオン", answer: "ヘイオン", saveLog: "裏 Q4", image:"images/Q4back.png" },
+          { label: "裏・大謎", title: "2周目の答え", text: "裏のQ1〜Q4の【1・2・1・4文字目】をつなげよ。", answer: "コウテン", openLog: true, }
+        ]
+      }
+    };
+
+    const NEXT_ROUTE_MAP = { A: "B", B: "C", C: "D", D: "A" };
+    const STORAGE_KEY = "mirror_state";
+
+    // === 2. 状態管理・保存 ===
+    let state = {
+      scenarioKey: "D",
+      variationNum: 1,
+      currentStepIndex: 0,
+      unlockedQrs: [],
+      solvedLogs: []
+    };
+
+    let audioCtx = null;
+    let qrScanner = null;
+    let isClosingQr = false;
+    let lastWrongScanAt = 0;
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && typeof saved === "object") {
+          state = {
+            ...state,
+            ...saved,
+            unlockedQrs: Array.isArray(saved.unlockedQrs) ? saved.unlockedQrs : [],
+            solvedLogs: Array.isArray(saved.solvedLogs) ? saved.solvedLogs : []
+          };
+          if (state.currentStepIndex < 0 || state.currentStepIndex >= SCENARIOS.D.steps.length) {
+            state.currentStepIndex = 0;
+          }
+        }
+      } catch (e) {}
+    }
+
+    // ひらがな→カタカナ、全角英数→半角、空白除去
+    function normalizeAnswer(str) {
+      return str
+        .trim()
+        .replace(/\s+/g, "")
+        .replace(/[ぁ-ん]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60))
+        .replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .toUpperCase();
+    }
+
+    // === 3. 効果音（AudioContextを1台だけ使い回す） ===
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        audioCtx = new AudioCtx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playCorrectSound() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          gain.gain.setValueAtTime(0.001, now + i * 0.08);
+          gain.gain.linearRampToValueAtTime(0.11, now + i * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.28);
+        });
+      } catch (e) {}
+    }
+
+    function playWrongSound() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.linearRampToValueAtTime(125, now + 0.18);
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(600, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.09, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(filter).connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } catch (e) {}
+    }
+
+    function playMirrorShatterSound() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 1.4), ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+        const crack = ctx.createBufferSource();
+        crack.buffer = buf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.setValueAtTime(1800, now);
+        const crackGain = ctx.createGain();
+        crackGain.gain.setValueAtTime(0.45, now);
+        crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        crack.connect(hp).connect(crackGain).connect(ctx.destination);
+        crack.start(now);
+        crack.stop(now + 0.3);
+
+        [0, 0.02, 0.05, 0.09, 0.14, 0.21, 0.3].forEach((offset) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(2200 + Math.random() * 4000, now + offset);
+          g.gain.setValueAtTime(0.11, now + offset);
+          g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.16 + Math.random() * 0.12);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.32);
+        });
+
+        const sub = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        sub.type = "sine";
+        sub.frequency.setValueAtTime(170, now + 0.12);
+        sub.frequency.exponentialRampToValueAtTime(36, now + 1.25);
+        subGain.gain.setValueAtTime(0.001, now + 0.1);
+        subGain.gain.linearRampToValueAtTime(0.32, now + 0.35);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+        sub.connect(subGain).connect(ctx.destination);
+        sub.start(now + 0.1);
+        sub.stop(now + 1.32);
+
+        const whoosh = ctx.createBufferSource();
+        whoosh.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.Q.value = 1.6;
+        bp.frequency.setValueAtTime(240, now + 0.15);
+        bp.frequency.exponentialRampToValueAtTime(2400, now + 0.72);
+        bp.frequency.exponentialRampToValueAtTime(140, now + 1.32);
+        const wGain = ctx.createGain();
+        wGain.gain.setValueAtTime(0.001, now + 0.15);
+        wGain.gain.linearRampToValueAtTime(0.26, now + 0.65);
+        wGain.gain.exponentialRampToValueAtTime(0.001, now + 1.35);
+        whoosh.connect(bp).connect(wGain).connect(ctx.destination);
+        whoosh.start(now + 0.15);
+        whoosh.stop(now + 1.38);
+      } catch (e) {}
+    }
+
+    function playMirrorClearSound() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+        notes.forEach((freq, i) => {
+          const start = now + 0.12 + i * 0.09;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = i < 2 ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(i === notes.length - 1 ? 0.16 : 0.11, start + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 1.35);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 1.4);
+        });
+
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 1.1), ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        const breeze = ctx.createBufferSource();
+        breeze.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.Q.value = 1.2;
+        bp.frequency.setValueAtTime(300, now);
+        bp.frequency.exponentialRampToValueAtTime(3200, now + 0.85);
+        const bGain = ctx.createGain();
+        bGain.gain.setValueAtTime(0.001, now);
+        bGain.gain.linearRampToValueAtTime(0.14, now + 0.45);
+        bGain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+        breeze.connect(bp).connect(bGain).connect(ctx.destination);
+        breeze.start(now);
+        breeze.stop(now + 1.1);
+      } catch (e) {}
+    }
+
+    // === 4. パーティクル生成 ===
+    function spawnGlassShards() {
+      const wrap = document.getElementById("fx-shards");
+      const shapes = [
+        "polygon(50% 0%, 100% 85%, 0% 60%)",
+        "polygon(0% 15%, 95% 0%, 70% 100%, 15% 80%)",
+        "polygon(20% 0%, 100% 45%, 10% 100%)",
+        "polygon(0% 0%, 100% 25%, 55% 100%)"
+      ];
+      wrap.innerHTML = "";
+      const count = 14;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "fx-shard";
+        const angle = ((Math.PI * 2) / count) * i + (Math.random() - 0.5) * 0.35;
+        const dist = 260 + Math.random() * 260;
+        const size = 60 + Math.random() * 95;
+        el.style.setProperty("--w", `${size}px`);
+        el.style.setProperty("--h", `${size}px`);
+        el.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
+        el.style.setProperty("--rot", `${(Math.random() - 0.5) * 260}deg`);
+        el.style.setProperty("--d", `${0.32 + Math.random() * 0.14}s`);
+        el.style.clipPath = shapes[i % shapes.length];
+        wrap.appendChild(el);
+      }
+    }
+
+    function spawnClearParticles() {
+      const wrap = document.getElementById("clear-particles");
+      wrap.innerHTML = "";
+      for (let i = 0; i < 20; i++) {
+        const el = document.createElement("div");
+        el.className = "clear-particle";
+        const size = 6 + Math.random() * 14;
+        el.style.left = `${10 + Math.random() * 80}%`;
+        el.style.top = `${35 + Math.random() * 55}%`;
+        el.style.setProperty("--s", `${size}px`);
+        el.style.setProperty("--dy", `${-(140 + Math.random() * 220)}px`);
+        el.style.setProperty("--dx", `${(Math.random() - 0.5) * 90}px`);
+        el.style.setProperty("--d", `${0.15 + Math.random() * 0.6}s`);
+        wrap.appendChild(el);
+      }
+    }
+
+    // === 5. QRロック判定＆カメラ制御 ===
+    function isStepLocked(step) {
+      return Boolean(step.requireQr && !state.unlockedQrs.includes(step.requireQr));
+    }
+
+    // QRがURL(?s=...)でも合言葉そのままでも中身を取り出す
+    function extractQrKey(rawText) {
+      const text = rawText.trim();
+      try {
+        const url = new URL(text);
+        const s = url.searchParams.get("s");
+        if (s) return s.trim();
+      } catch (e) {}
+      return text;
+    }
+
+    function registerQr(qrKey) {
+  const found = SCENARIOS.D.steps.find(s => s.requireQr === qrKey);
+  if (!found) {
+    return "このQRコードは、鏡面世界ルートでは使えません。";
+  }
+  const currentStep = SCENARIOS.D.steps[state.currentStepIndex];
+  if (found.phase === "back" && (!currentStep || currentStep.requireQr !== qrKey)) {
+    return "まだこの境界は開かないようだ。表の謎を先に解こう。";
+  }
+  if (!state.unlockedQrs.includes(qrKey)) {
+    state.unlockedQrs.push(qrKey);
+    saveProgress();
+  }
+  if (currentStep && currentStep.requireQr === qrKey) {
+    return "";
+  }
+  return "記録を先に保存しました！今の問題を進めると自動で開きます。";
+}
+
+function openQrScanner() {
+  getAudioCtx(); // タップ時に音を解禁（iPhone対策）
+
+  const errorEl = document.getElementById("game-error");
+  if (typeof Html5Qrcode === "undefined") {
+    errorEl.textContent = "カメラ機能を読み込めませんでした。通信状態を確認して再読み込みしてください。";
+    return;
+  }
+
+  const openBtn = document.getElementById("btn-open-qr");
+  const closeBtn = document.getElementById("btn-close-qr");
+  openBtn.style.display = "none";
+  closeBtn.style.display = "block";
+  closeBtn.disabled = true; // 起動完了まで閉じる連打を防止
+  errorEl.textContent = "";
+
+  isClosingQr = false;
+  qrScanner = new Html5Qrcode("reader");
+  qrScanner.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: { width: 220, height: 220 } },
+    onScanSuccess
+  ).then(() => {
+    closeBtn.disabled = false;
+  }).catch(() => {
+    qrScanner = null;
+    openBtn.style.display = "block";
+    closeBtn.style.display = "none";
+    closeBtn.disabled = false;
+    errorEl.textContent = "カメラを起動できませんでした。カメラ許可を確認してください（Safari / Chrome推奨）。";
+  });
+}
+
+function closeQrScanner(onDone) {
+  if (!qrScanner || isClosingQr) {
+    if (onDone) onDone();
+    return;
+  }
+  isClosingQr = true;
+  const instance = qrScanner;
+  qrScanner = null;
+
+  const finish = () => {
+    try { instance.clear(); } catch (e) {}
+    document.getElementById("reader").innerHTML = "";
+    document.getElementById("btn-open-qr").style.display = "block";
+    document.getElementById("btn-close-qr").style.display = "none";
+    document.getElementById("btn-close-qr").disabled = false;
+    isClosingQr = false;
+    if (onDone) onDone();
+  };
+
+  if (instance.isScanning) {
+    instance.stop().catch(() => {}).finally(finish);
+  } else {
+    finish();
+  }
+}
+
+function onScanSuccess(decodedText) {
+  if (isClosingQr) return;
+
+  const qrKey = extractQrKey(decodedText);
+  const currentStep = SCENARIOS.D.steps[state.currentStepIndex];
+  const errorEl = document.getElementById("game-error");
+
+  if (currentStep && currentStep.requireQr === qrKey) {
+    registerQr(qrKey);
+    closeQrScanner(() => {
+      if (currentStep.effect !== "shatter") {
+        playCorrectSound();
+      }
+      renderQuestion();
+    });
+    return;
+  }
+
+  const now = Date.now();
+  if (now - lastWrongScanAt > 1500) {
+    lastWrongScanAt = now;
+    const msg = registerQr(qrKey);
+    errorEl.textContent = msg || "このQRコードはここでは使えません。";
+  }
+}
+function scanQrFromFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  input.value = ""; // 同じ画像をもう一度選んでも反応するようにリセット
+
+  const errorEl = document.getElementById("game-error");
+  if (typeof Html5Qrcode === "undefined") {
+    errorEl.textContent = "QR読み取り機能を読み込めませんでした。";
+    return;
+  }
+
+  errorEl.textContent = "";
+
+  closeQrScanner(() => {
+    const fileScanner = new Html5Qrcode("reader");
+    fileScanner.scanFile(file, false)
+      .then((decodedText) => {
+        try { fileScanner.clear(); } catch (e) {}
+        document.getElementById("reader").innerHTML = "";
+        onScanSuccess(decodedText);
+      })
+      .catch(() => {
+        try { fileScanner.clear(); } catch (e) {}
+        document.getElementById("reader").innerHTML = "";
+        errorEl.textContent = "画像からQRコードを読み取れませんでした。";
+      });
+  });
+}
+
+    // === 6. 画面切り替え・問題進行 ===
+    function switchScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
+    }
+
+    function updateLogBox(step) {
+      const logBox = document.getElementById("log-box");
+      const logList = document.getElementById("log-list");
+      if (state.solvedLogs.length > 0) {
+        logBox.style.display = "block";
+        logBox.open = Boolean(step.openLog);
+        logList.innerHTML = "";
+        state.solvedLogs.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "log-item";
+          const label = document.createElement("span");
+          label.textContent = item.label;
+          const ans = document.createElement("strong");
+          ans.textContent = item.answer;
+          row.append(label, ans);
+          logList.appendChild(row);
+        });
+      } else {
+        logBox.style.display = "none";
+      }
+    }
+
+    function applyStep(step, scenario) {
+      const inputEl = document.getElementById("answer-input");
+      const btnEl = document.getElementById("submit-btn");
+      const imgEl = document.getElementById("quest-image");
+      const qrPanel = document.getElementById("qr-panel");
+      const errorEl = document.getElementById("game-error");
+
+      document.getElementById("display-code").textContent = `CODE: D-${state.variationNum}`;
+      errorEl.textContent = "";
+
+      // リロード後も裏世界を保つ（解放済みで phase: "back" を通過したか）
+      const inBack = scenario.steps
+        .slice(0, state.currentStepIndex + 1)
+        .some(s => s.phase === "back" && !isStepLocked(s));
+      document.body.classList.toggle("mirror-back", inBack);
+
+      // ロック中なら入力欄を隠し、QRパネルだけ表示
+      if (isStepLocked(step)) {
+        document.getElementById("display-step").textContent = "LOCKED";
+        document.getElementById("quest-title").textContent = step.lockTitle || "QRコードで解放";
+        document.getElementById("quest-text").textContent = step.lockText || "現地のQRコードを読み取ってください。";
+        inputEl.style.display = "none";
+        btnEl.style.display = "none";
+        imgEl.style.display = "none";
+        qrPanel.style.display = "block";
+        updateLogBox(step);
+        return;
+      }
+
+      // 解放済み：通常の表示
+      qrPanel.style.display = "none";
+      btnEl.style.display = "block";
+      document.getElementById("display-step").textContent = step.label || `STEP: ${state.currentStepIndex + 1} / ${scenario.steps.length}`;
+      document.getElementById("quest-title").textContent = step.title;
+      document.getElementById("quest-text").textContent = step.text;
+      inputEl.value = "";
+
+      if (step.image) {
+        imgEl.src = step.image;
+        imgEl.alt = step.title || "問題画像";
+        imgEl.style.display = "block";
+        imgEl.classList.toggle("mirror-target", Boolean(step.mirrorImage));
+      } else {
+        imgEl.style.display = "none";
+        imgEl.classList.remove("mirror-target");
+      }
+
+      inputEl.style.display = step.answer ? "block" : "none";
+      btnEl.textContent = step.btnText || (step.answer ? "送信" : "次へ");
+
+      updateLogBox(step);
+    }
+
+    function renderQuestion() {
+      const scenario = SCENARIOS.D;
+      const step = scenario.steps[state.currentStepIndex];
+
+      // ロック中は鏡割れ演出を起こさない
+      if (isStepLocked(step)) {
+        applyStep(step, scenario);
+        return;
+      }
+
+      if (step.effect === "shatter") {
+        const fx = document.getElementById("mirror-fx");
+        const card = document.querySelector(".card");
+
+        spawnGlassShards();
+        fx.classList.add("active");
+        card.classList.remove("fx-emerge");
+        void card.offsetWidth;
+        card.classList.add("fx-suck");
+        playMirrorShatterSound();
+        if (navigator.vibrate) navigator.vibrate([120, 40, 220]);
+
+        setTimeout(() => {
+          applyStep(step, scenario);
+          card.classList.remove("fx-suck");
+          card.classList.add("fx-emerge");
+        }, 1100);
+
+        setTimeout(() => {
+          fx.classList.remove("active");
+          card.classList.remove("fx-emerge");
+          document.getElementById("fx-shards").innerHTML = "";
+        }, 2150);
+      } else {
+        applyStep(step, scenario);
+      }
+    }
+
+    function checkAnswer() {
+      getAudioCtx();
+
+      const scenario = SCENARIOS.D;
+      const step = scenario.steps[state.currentStepIndex];
+      if (isStepLocked(step)) return;
+
+      const inputEl = document.getElementById("answer-input");
+      const errorEl = document.getElementById("game-error");
+      const userAnswer = normalizeAnswer(inputEl.value);
+
+      if (!step.answer || userAnswer === normalizeAnswer(step.answer)) {
+        const nextStep = scenario.steps[state.currentStepIndex + 1];
+        if (step.answer && nextStep && nextStep.effect !== "shatter") {
+          playCorrectSound();
+        }
+        if (step.answer && step.saveLog) {
+          state.solvedLogs.push({ label: step.saveLog, answer: normalizeAnswer(step.answer) });
+        }
+        state.currentStepIndex++;
+        saveProgress();
+
+        if (state.currentStepIndex < scenario.steps.length) {
+          renderQuestion();
+        } else {
+          showClearScreen();
+        }
+      } else {
+        playWrongSound();
+        errorEl.textContent = "不正解です。入力内容を確認してください。";
+        const card = document.querySelector(".card");
+        card.classList.remove("fx-shake");
+        void card.offsetWidth;
+        card.classList.add("fx-shake");
+        setTimeout(() => card.classList.remove("fx-shake"), 400);
+        if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+      }
+    }
+
+    function showClearScreen() {
+      const nextKey = NEXT_ROUTE_MAP.D || "A";
+      const nextVariation = Math.floor(Math.random() * 3) + 1;
+      document.getElementById("next-code-display").textContent = `${nextKey}-${nextVariation}`;
+
+      document.getElementById("btn-next-scenario").onclick = function() {
+        localStorage.removeItem(STORAGE_KEY);
+        window.location.href = "index.html";
+      };
+
+      const fx = document.getElementById("clear-fx");
+      const card = document.querySelector(".card");
+
+      spawnClearParticles();
+      fx.classList.add("active");
+      card.classList.remove("fx-return-in");
+      void card.offsetWidth;
+      card.classList.add("fx-return-out");
+      playMirrorClearSound();
+      if (navigator.vibrate) navigator.vibrate([40, 60, 80]);
+
+      setTimeout(() => {
+        document.body.classList.remove("mirror-back", "theme-D");
+        switchScreen("screen-clear");
+        card.classList.remove("fx-return-out");
+        card.classList.add("fx-return-in");
+      }, 750);
+
+      setTimeout(() => {
+        fx.classList.remove("active");
+        card.classList.remove("fx-return-in");
+        document.getElementById("clear-particles").innerHTML = "";
+      }, 1800);
+    }
+
+    function resetToStart() {
+      localStorage.removeItem(STORAGE_KEY);
+      window.location.href = "index.html";
+    }
+
+    document.getElementById("answer-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkAnswer();
+    });
+
+    // === 7. 起動（URLの ?code= と ?s= を読み取って開始） ===
+    document.body.classList.add("theme-D");
+    switchScreen("screen-game");
+    loadProgress();
+
+    const params = new URLSearchParams(window.location.search);
+    const codeParam = (params.get("code") || "").toUpperCase();
+    const codeMatch = codeParam.match(/^D-([1-9])$/);
+    if (codeMatch) {
+      state.variationNum = parseInt(codeMatch[1], 10);
+    }
+
+    const qrKey = params.get("s");
+    if (qrKey) {
+      const msg = registerQr(extractQrKey(qrKey));
+      renderQuestion();
+      if (msg) document.getElementById("game-error").textContent = msg;
+      params.delete("s");
+      const rest = params.toString();
+      history.replaceState(null, "", location.pathname + (rest ? `?${rest}` : ""));
+    } else {
+      renderQuestion();
+    }
+    saveProgress();
+  </script>
+</body>
+</html>
