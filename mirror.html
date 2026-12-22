@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>鏡面世界（裏校舎）</title>
+  <title>スタンプラリー風謎解き</title>
   <style>
     /* === 1. 基本スタイル === */
     * {
@@ -467,37 +467,41 @@
           // --- 1周目（表） ---
           { label: "Q1", 
           title: "Q1：漢字の見方", 
-          text: "（※ここに4択の漢字クイズを入れる）\nテスト答え: ハンロン", 
-          answer: "ハンロン", 
+          text: "あるに入る漢字を選択肢の中から一つ選び答えよ。\nテスト答え: ハンロン", 
+          answer: "ハンロン",
+          altAnswers:["反論"], 
           saveLog: "表 Q1" ,
           requireQr: "mq1_k8",
           lockTitle: "次の目的地、：Q1",
           lockText: "1か所目のQRコードを読み取って解放せよ。",
-          
+          image:"images/Q1front.png",
           },
           { label: "Q2", 
           title: "Q2：迷路", 
           text: "矢印の向きに従って文字を拾え。⇒はグリッドの間に位置し、一方通行を意味する\nテスト答え: タンシュク", 
           answer: "タンシュク", 
+          altAnswers:["短縮"], 
           saveLog: "表 Q2" ,/* , image: "images/q2_maze.png" */ 
           requireQr: "mq2_p4",
           lockTitle: "次の目的地、：Q2",
           lockText: "2か所目のQRコードを読み取って解放せよ。",
-          image:"images/Q2front.png"
+          image:"images/Q2front.png",
           },
           { label: "Q3", 
           title: "Q3：穴あきカード", 
           text: "（※後でドラッグ式カードを組込）\nテスト答え: テノナカ", 
-          answer: "テノナカ", 
+          answer: "テイセツ", 
+          altAnswers:["定説"],
           saveLog: "表 Q3" ,
           requireQr: "mq3_r2",
           lockTitle: "次の目的地：Q3",
-          lockText: "3か所目のQRコードを読み取って解放せよ。"
+          lockText: "3か所目のQRコードを読み取って解放せよ。",
           },
           { label: "Q4", 
           title: "Q4：時計の針", 
           text: "解け。\nテスト答え: ヘンケン", 
           answer: "ヘンケン", 
+          altAnswers:["偏見"], 
           saveLog: "表 Q4", /* , image: "images/q4_clock.png" */ 
           requireQr: "mq4_n8",
           lockTitle: "次の目的地：Q4",
@@ -508,8 +512,9 @@
           title: "1周目の答え", 
           text: "これまでの道筋をたどり【1・2・1・4文字目】をつなげろ。", 
           answer: "ハンテン", 
+          altAnswers:["反転"], 
           openLog: true,
-          
+          saveLog:"大謎",
           },
 
           // --- 反転演出（鏡越しに反転QRを1回スキャンして解放） ---
@@ -519,17 +524,15 @@
             text: "足跡が、裏返る。\n戻りたければ――歩んできたすべての【反】を辿れ。",
             phase: "back",
             effect: "shatter",
-            requireQr: "mirror_back_9x4z",
-            lockTitle: "境界の扉",
-            lockText: "自分の姿が鏡の中にみえた。"
+            
           },
 
           // --- 2周目（裏：その場で手元完結） ---
-          { label: "裏・Q1", title: "Q1：仲間はずれ（裏）", text: "（※表の裏返し問題を入れる）\nテスト答え: コウテイ", answer: "コウテイ", saveLog: "裏 Q1" },
-          { label: "裏・Q2", title: "Q2：迷路（裏）", text: "反転した盤面で、逆から道を探せ。\nテスト答え: コウキュウ", answer: "コウキュウ", saveLog: "裏 Q2",  /* , image: "images/q2_maze.png" */ },
-          { label: "裏・Q3", title: "Q3：穴あきカード（裏）", text: "（※後で裏返りカードを組込）\nテスト答え: テイアン", answer: "テイアン", saveLog: "裏 Q3" },
-          { label: "裏・Q4", title: "Q4：時計の針（裏）", text: "針も文字盤も鏡越しに読み直せ。\nテスト答え: ヘイオン", answer: "ヘイオン", saveLog: "裏 Q4", image:"images/Q4back.png" },
-          { label: "裏・大謎", title: "2周目の答え", text: "裏のQ1〜Q4の【1・2・1・4文字目】をつなげよ。", answer: "コウテン", openLog: true, }
+          { label: "裏・Q1", title: "Q1：仲間はずれ（裏）", text: "あるに入るものを選択し、示せ。\nテスト答え: コウテイ", answer: "コウテイ",altAnswers:["肯定"],  saveLog: "裏 Q1",image:"images/Q1back.png" ,requireQr: "mirror_back_9x4z",lockTitle: "境界の扉",lockText: "自分の姿が鏡の中にみえた。"},
+          { label: "裏・Q2", title: "Q2：迷路（裏）", text: "おかしな盤面で、矢印の向きに従って文字を拾え。⇒はグリッドの間に位置し、一方通行を意味する。\nテスト答え: コウキュウ", altAnswers:["恒久"], answer: "コウキュウ", saveLog: "裏 Q2", image: "images/Q2back.png" },
+          { label: "裏・Q3", title: "Q3：穴あきカード（裏）", text: "（※後で裏返りカードを組込）\nテスト答え: テイアン", answer: "テイアン",altAnswers:["提案"],  saveLog: "裏 Q3" },
+          { label: "裏・Q4", title: "Q4：時計の針（裏）", text: "みたとおりに読み直せ。\nテスト答え: ヘイオン", answer: "ヘイオン",altAnswers:["平穏"],  saveLog: "裏 Q4", image:"images/Q4back.png" },
+          { label: "裏・大謎", title: "2周目の答え", text: "戻りたければ、状況を鑑みて、同じように文字をつなぎ、望みを示せ。", answer: "コウテン",altAnswers:["好転"],  openLog: true, }
         ]
       }
     };
@@ -808,7 +811,7 @@
     function registerQr(qrKey) {
   const found = SCENARIOS.D.steps.find(s => s.requireQr === qrKey);
   if (!found) {
-    return "このQRコードは、鏡面世界ルートでは使えません。";
+    return "このQRコードは、このルートでは使えません。";
   }
   const currentStep = SCENARIOS.D.steps[state.currentStepIndex];
   if (found.phase === "back" && (!currentStep || currentStep.requireQr !== qrKey)) {
@@ -1066,8 +1069,9 @@ function scanQrFromFile(input) {
       const inputEl = document.getElementById("answer-input");
       const errorEl = document.getElementById("game-error");
       const userAnswer = normalizeAnswer(inputEl.value);
-
-      if (!step.answer || userAnswer === normalizeAnswer(step.answer)) {
+      const acceptedAnswers = step.answer
+      ?[step.answer,...(step.altAnswers||[])].map(a=> normalizeAnswer(a)):[];
+      if (!step.answer || acceptedAnswers.includes(userAnswer)) {
         const nextStep = scenario.steps[state.currentStepIndex + 1];
         if (step.answer && nextStep && nextStep.effect !== "shatter") {
           playCorrectSound();
