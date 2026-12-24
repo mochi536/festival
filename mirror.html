@@ -365,6 +365,221 @@
       0%   { transform: translateY(18px) scale(0.95); filter: blur(6px); opacity: 0; }
       100% { transform: translateY(0) scale(1); filter: blur(0); opacity: 1; }
     }
+    /* === Q3 穴あきカード === */
+.q3-widget {
+  margin: 12px 0 16px;
+}
+
+.q3-stage {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border-radius: 6px;
+  background: #f8fafc;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.q3-board-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.q3-board-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  border-radius: 6px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.q3-board-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(1.1rem, 6vw, 1.6rem);
+  font-weight: 700;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+}
+
+body.theme-D.mirror-back .q3-board-cell {
+  background: #e2e8f0;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.q3-card {
+  position: absolute;
+  width: 80%;
+  height: 80%;
+  top: 0;
+  left: 0;
+  cursor: grab;
+  touch-action: none;
+  transition: left 0.16s ease, top 0.16s ease, transform 0.25s ease;
+  z-index: 2;
+}
+
+.q3-card.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.q3-card-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+}
+
+/* 表（青系） */
+.q3-card.is-front .q3-card-fill { fill: rgba(30, 58, 138, 0.94); }
+.q3-card.is-front .q3-hole-stroke { stroke: #60a5fa; }
+.q3-card.is-front.is-peek .q3-card-fill { fill: rgba(30, 58, 138, 0.42); }
+
+/* 裏（赤系） */
+.q3-card.is-back .q3-card-fill { fill: rgba(127, 29, 29, 0.94); }
+.q3-card.is-back .q3-hole-stroke { stroke: #f87171; }
+.q3-card.is-back.is-peek .q3-card-fill { fill: rgba(127, 29, 29, 0.42); }
+
+.q3-badge {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  color: #ffffff;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: transform 0.25s ease;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.q3-card.is-front .q3-badge { background: #2563eb; border: 1.5px solid #dbeafe; }
+.q3-card.is-back .q3-badge { background: #dc2626; border: 1.5px solid #fee2e2; }
+
+.q3-controls {
+  display: flex;
+  gap: 8px;
+  margin: 12px auto 0;
+  max-width: 340px;
+}
+
+.q3-btn {
+  flex: 1;
+  padding: 9px 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.q3-btn-sub {
+  flex: 0.8;
+  background: rgba(51, 65, 85, 0.85);
+}
+
+.q3-btn.is-active {
+  border-color: #fde68a;
+  color: #fde68a;
+}
+
+body.theme-D.mirror-back .q3-btn {
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.q3-status {
+  text-align: center;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  margin-top: 8px;
+}
+/* === Q3 カモフラージュ飾り記号（盤面の4隅＋カードの4隅） === */
+.q3-widget {
+  box-sizing: border-box;
+  padding: 24px 24px 4px;
+}
+
+/* 盤面の細い飾り枠（装飾に見せる） */
+.q3-stage::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid rgba(203, 213, 225, 0.25);
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 盤面の4隅：左上○ / 右上◆(表正解) / 左下△ / 右下＋(裏正解) */
+.q3-stage::before {
+  content: "";
+  position: absolute;
+  inset: -24px;
+  background-repeat: no-repeat;
+  background-position: top left, top right, bottom left, bottom right;
+  background-size: 11px 11px;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4.5' fill='none' stroke='%23cbd5e1' stroke-width='1.8'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpolygon points='8,2 14,8 8,14 2,8' fill='%23cbd5e1'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpolygon points='8,2.5 14,13 2,13' fill='none' stroke='%23cbd5e1' stroke-width='1.8'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.5V13.5M2.5 8H13.5' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* カード側の4隅（全角に同じ調子で置いてカモフラージュ） */
+.q3-card::before {
+  content: "";
+  position: absolute;
+  inset: -11px;
+  background-repeat: no-repeat;
+  background-position: top left, top right, bottom left, bottom right;
+  background-size: 10px 10px;
+  opacity: 0.78;
+  filter: drop-shadow(0 0 1.5px rgba(15, 23, 42, 0.8));
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* 表カード：□ / ◆(正解) / ＝ / ⋯ */
+.q3-card.is-front::before {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.5' y='3.5' width='9' height='9' fill='none' stroke='%23cbd5e1' stroke-width='1.8'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpolygon points='8,2 14,8 8,14 2,8' fill='%23cbd5e1'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 5.5H13M3 10.5H13' stroke='%23cbd5e1' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='3.5' cy='8' r='1.4' fill='%23cbd5e1'/%3E%3Ccircle cx='8' cy='8' r='1.4' fill='%23cbd5e1'/%3E%3Ccircle cx='12.5' cy='8' r='1.4' fill='%23cbd5e1'/%3E%3C/svg%3E");
+}
+
+/* 裏カード：□ / ⋯ / ＝ / ＋(正解) */
+.q3-card.is-back::before {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.5' y='3.5' width='9' height='9' fill='none' stroke='%23cbd5e1' stroke-width='1.8'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='3.5' cy='8' r='1.4' fill='%23cbd5e1'/%3E%3Ccircle cx='8' cy='8' r='1.4' fill='%23cbd5e1'/%3E%3Ccircle cx='12.5' cy='8' r='1.4' fill='%23cbd5e1'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 5.5H13M3 10.5H13' stroke='%23cbd5e1' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.5V13.5M2.5 8H13.5' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
   </style>
   <script src="https://unpkg.com/html5-qrcode"></script>
 </head>
@@ -381,7 +596,20 @@
       <h2 id="quest-title"></h2>
       <p id="quest-text"></p>
       <img id="quest-image" class="quest-image" src="" alt="" style="display:none;" onerror="this.style.display='none'">
-
+      <!-- Q3：穴あきカード盤面（Q3の解放済みステップでのみ表示） -->
+<div id="q3-widget" class="q3-widget" style="display:none;">
+  <div id="q3-stage" class="q3-stage">
+    <img id="q3-board-img" class="q3-board-img" alt="Q3盤面" style="display:none;">
+    <div id="q3-board-grid" class="q3-board-grid"></div>
+    <div id="q3-card" class="q3-card"></div>
+  </div>
+  <div class="q3-controls">
+    <button type="button" class="q3-btn" onclick="rotateQ3(-90)">↺ 左90°</button>
+    <button type="button" class="q3-btn" onclick="rotateQ3(90)">↻ 右90°</button>
+    <button type="button" class="q3-btn q3-btn-sub" id="q3-peek-btn" onclick="toggleQ3Peek()">透かす</button>
+  </div>
+  <div id="q3-status" class="q3-status">ドラッグで動かし、①〜④の順に読め</div>
+</div>
       <input type="text" id="answer-input" placeholder="答えを入力">
       <button id="submit-btn" onclick="checkAnswer()">送信</button>
 
@@ -489,13 +717,15 @@
           },
           { label: "Q3", 
           title: "Q3：穴あきカード", 
-          text: "（※後でドラッグ式カードを組込）\nテスト答え: テノナカ", 
+          text: "（※後でドラッグ式カードを組込）\nテスト答え: テイセツ", 
           answer: "テイセツ", 
           altAnswers:["定説"],
           saveLog: "表 Q3" ,
           requireQr: "mq3_r2",
           lockTitle: "次の目的地：Q3",
           lockText: "3か所目のQRコードを読み取って解放せよ。",
+          holeCard: "front",
+          image:"images/Q3hole_on_card.png"
           },
           { label: "Q4", 
           title: "Q4：時計の針", 
@@ -530,7 +760,7 @@
           // --- 2周目（裏：その場で手元完結） ---
           { label: "裏・Q1", title: "Q1：仲間はずれ（裏）", text: "あるに入るものを選択し、示せ。\nテスト答え: コウテイ", answer: "コウテイ",altAnswers:["肯定"],  saveLog: "裏 Q1",image:"images/Q1back.png" ,requireQr: "mirror_back_9x4z",lockTitle: "境界の扉",lockText: "自分の姿が鏡の中にみえた。"},
           { label: "裏・Q2", title: "Q2：迷路（裏）", text: "おかしな盤面で、矢印の向きに従って文字を拾え。⇒はグリッドの間に位置し、一方通行を意味する。\nテスト答え: コウキュウ", altAnswers:["恒久"], answer: "コウキュウ", saveLog: "裏 Q2", image: "images/Q2back.png" },
-          { label: "裏・Q3", title: "Q3：穴あきカード（裏）", text: "（※後で裏返りカードを組込）\nテスト答え: テイアン", answer: "テイアン",altAnswers:["提案"],  saveLog: "裏 Q3" },
+          { label: "裏・Q3", title: "Q3：穴あきカード（裏）", text: "（※後で裏返りカードを組込）\nテスト答え: テイアン", answer: "テイアン",altAnswers:["提案"],  saveLog: "裏 Q3",holeCard: "back" ,image:"image/Q3hole_on_card.png"},
           { label: "裏・Q4", title: "Q4：時計の針（裏）", text: "みたとおりに読み直せ。\nテスト答え: ヘイオン", answer: "ヘイオン",altAnswers:["平穏"],  saveLog: "裏 Q4", image:"images/Q4back.png" },
           { label: "裏・大謎", title: "2周目の答え", text: "戻りたければ、状況を鑑みて、同じように文字をつなぎ、望みを示せ。", answer: "コウテン",altAnswers:["好転"],  openLog: true, }
         ]
@@ -967,6 +1197,194 @@ function scanQrFromFile(input) {
         logBox.style.display = "none";
       }
     }
+    // === Q3 穴あきカード制御 ===
+const Q3_BOARD_TEXT = [
+  "い","つ","わ","り","の",
+  "し","あ","わ","せ","を",
+  "う","ち","け","し","て",
+  "せ","か","い","へ","と",
+  "か","え","る","ん","だ"
+];
+
+// r, c は 0〜3（0°のときの4×4カード内座標）。n は読む順番（1〜4）
+const Q3_CARDS = {
+  front: {
+    name: "表カード",
+    theme: "is-front",
+    holes: [
+      { r: 2, c: 3, n: "1" }, // 右上・0° → て
+      { r: 3, c: 1, n: "2" }, // 右上・0° → い
+      { r: 1, c: 2, n: "3" }, // 右上・0° → せ
+      { r: 0, c: 0, n: "4" }  // 右上・0° → つ
+    ],
+    startRow: 1, startCol: 0, startDeg: 90
+  },
+  back: {
+    name: "裏カード（反転済み）",
+    theme: "is-back",
+    holes: [
+      { r: 1, c: 3, n: "1" }, // 右下・0° → て
+      { r: 2, c: 1, n: "2" }, // 右下・0° → い
+      { r: 0, c: 0, n: "3" }, // 右下・0° → あ
+      { r: 3, c: 2, n: "4" }  // 右下・0° → ん
+    ],
+    startRow: 0, startCol: 0, startDeg: 90
+  }
+};
+
+let q3State = { side: null, row: 0, col: 0, deg: 0, peek: false };
+let q3DragReady = false;
+
+function q3RoundedRectPath(x, y, w, h, r) {
+  return `M${x + r},${y} H${x + w - r} A${r},${r} 0 0 1 ${x + w},${y + r} V${y + h - r} A${r},${r} 0 0 1 ${x + w - r},${y + h} H${x + r} A${r},${r} 0 0 1 ${x},${y + h - r} V${y + r} A${r},${r} 0 0 1 ${x + r},${y} Z`;
+}
+
+function renderQ3Board(imagePath) {
+  const imgEl = document.getElementById("q3-board-img");
+  const gridEl = document.getElementById("q3-board-grid");
+
+  if (!gridEl.hasChildNodes()) {
+    Q3_BOARD_TEXT.forEach(ch => {
+      const cell = document.createElement("div");
+      cell.className = "q3-board-cell";
+      cell.textContent = ch;
+      gridEl.appendChild(cell);
+    });
+  }
+
+  if (imagePath) {
+    imgEl.onerror = () => {
+      imgEl.style.display = "none";
+      gridEl.style.display = "grid";
+    };
+    imgEl.src = imagePath;
+    imgEl.style.display = "block";
+    gridEl.style.display = "none";
+  } else {
+    imgEl.removeAttribute("src");
+    imgEl.style.display = "none";
+    gridEl.style.display = "grid";
+  }
+}
+
+function renderQ3Transform() {
+  const cardEl = document.getElementById("q3-card");
+  cardEl.style.left = `${q3State.col * 20}%`;
+  cardEl.style.top = `${q3State.row * 20}%`;
+  cardEl.style.transform = `rotate(${q3State.deg}deg)`;
+  cardEl.classList.toggle("is-peek", q3State.peek);
+
+  cardEl.querySelectorAll(".q3-badge").forEach(badge => {
+    badge.style.transform = `translate(-50%, -50%) rotate(${-q3State.deg}deg)`;
+  });
+
+  const peekBtn = document.getElementById("q3-peek-btn");
+  if (peekBtn) peekBtn.classList.toggle("is-active", q3State.peek);
+
+  const statusEl = document.getElementById("q3-status");
+  if (statusEl && q3State.side) {
+    const normDeg = ((q3State.deg % 360) + 360) % 360;
+    statusEl.textContent = `${Q3_CARDS[q3State.side].name} / 角度 ${normDeg}°`;
+  }
+}
+
+function setupQ3(step) {
+  const side = step.holeCard;
+  const cfg = Q3_CARDS[side];
+  if (!cfg) return;
+
+  renderQ3Board(step.q3Image || "");
+
+  const cardEl = document.getElementById("q3-card");
+  cardEl.className = `q3-card ${cfg.theme}`;
+
+  const outerPath = q3RoundedRectPath(0, 0, 400, 400, 8);
+  const holesPath = cfg.holes
+    .map(h => q3RoundedRectPath(h.c * 100 + 10, h.r * 100 + 10, 80, 80, 10))
+    .join(" ");
+  const strokes = cfg.holes
+    .map(h => `<rect class="q3-hole-stroke" x="${h.c * 100 + 10}" y="${h.r * 100 + 10}" width="80" height="80" rx="10" fill="none" stroke-width="4" />`)
+    .join("");
+  const badges = cfg.holes
+    .map(h => `<span class="q3-badge" style="left:${h.c * 25 + 3.5}%; top:${h.r * 25 + 3.5}%;">${h.n}</span>`)
+    .join("");
+
+  cardEl.innerHTML = `
+    <svg class="q3-card-svg" viewBox="0 0 400 400">
+      <path class="q3-card-fill" fill-rule="evenodd" d="${outerPath} ${holesPath}" />
+      <rect class="q3-hole-stroke" x="2" y="2" width="396" height="396" rx="8" fill="none" stroke-width="4" />
+      ${strokes}
+    </svg>
+    ${badges}
+  `;
+
+  q3State = {
+    side,
+    row: cfg.startRow,
+    col: cfg.startCol,
+    deg: cfg.startDeg,
+    peek: false
+  };
+  renderQ3Transform();
+  initQ3Drag();
+}
+
+function rotateQ3(delta) {
+  q3State.deg += delta;
+  renderQ3Transform();
+}
+
+function toggleQ3Peek() {
+  q3State.peek = !q3State.peek;
+  renderQ3Transform();
+}
+
+function initQ3Drag() {
+  if (q3DragReady) return;
+  q3DragReady = true;
+
+  const cardEl = document.getElementById("q3-card");
+  const stageEl = document.getElementById("q3-stage");
+  let dragging = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0, cellPx = 60;
+
+  cardEl.addEventListener("pointerdown", e => {
+    dragging = true;
+    cellPx = stageEl.clientWidth / 5;
+    startX = e.clientX;
+    startY = e.clientY;
+    startLeft = q3State.col * cellPx;
+    startTop = q3State.row * cellPx;
+    cardEl.classList.add("is-dragging");
+    cardEl.setPointerCapture(e.pointerId);
+  });
+
+  cardEl.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    const nextLeft = Math.max(-cellPx * 0.25, Math.min(cellPx * 1.25, startLeft + dx));
+    const nextTop = Math.max(-cellPx * 0.25, Math.min(cellPx * 1.25, startTop + dy));
+    cardEl.style.left = `${nextLeft}px`;
+    cardEl.style.top = `${nextTop}px`;
+  });
+
+  function finishDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    const curLeft = parseFloat(cardEl.style.left);
+    const curTop = parseFloat(cardEl.style.top);
+    q3State.col = Number.isFinite(curLeft) && curLeft >= cellPx * 0.5 ? 1 : 0;
+    q3State.row = Number.isFinite(curTop) && curTop >= cellPx * 0.5 ? 1 : 0;
+    cardEl.classList.remove("is-dragging");
+    try { cardEl.releasePointerCapture(e.pointerId); } catch (_) {}
+    renderQ3Transform();
+  }
+
+  cardEl.addEventListener("pointerup", finishDrag);
+  cardEl.addEventListener("pointercancel", finishDrag);
+}
+
 
     function applyStep(step, scenario) {
       const inputEl = document.getElementById("answer-input");
@@ -974,7 +1392,7 @@ function scanQrFromFile(input) {
       const imgEl = document.getElementById("quest-image");
       const qrPanel = document.getElementById("qr-panel");
       const errorEl = document.getElementById("game-error");
-
+      const q3El = document.getElementById("q3-widget");
       document.getElementById("display-code").textContent = `CODE: D-${state.variationNum}`;
       errorEl.textContent = "";
 
@@ -994,6 +1412,11 @@ function scanQrFromFile(input) {
         imgEl.style.display = "none";
         qrPanel.style.display = "block";
         updateLogBox(step);
+        imgEl.style.display = "none";
+        qrPanel.style.display = "block";
+        updateLogBox(step);
+        if (q3El) q3El.style.display = "none";  // ← ここに追加（const は付けない）
+//    return;
         return;
       }
 
@@ -1014,6 +1437,24 @@ function scanQrFromFile(input) {
         imgEl.style.display = "none";
         imgEl.classList.remove("mirror-target");
       }
+      if (q3El) {
+  if (step.holeCard) {
+    q3El.style.display = "block";
+    setupQ3(step);
+  } else {
+    q3El.style.display = "none";
+  }
+}
+      // ② 通常の解放済み側
+
+if (q3El) {
+  if (step.holeCard) {
+    q3El.style.display = "block";
+    setupQ3(step);
+  } else {
+    q3El.style.display = "none";
+  }
+} // ← これが抜けていないか要チェック！
 
       inputEl.style.display = step.answer ? "block" : "none";
       btnEl.textContent = step.btnText || (step.answer ? "送信" : "次へ");
@@ -1068,6 +1509,7 @@ function scanQrFromFile(input) {
 
       const inputEl = document.getElementById("answer-input");
       const errorEl = document.getElementById("game-error");
+      const q3El = document.getElementById("q3-widget");
       const userAnswer = normalizeAnswer(inputEl.value);
       const acceptedAnswers = step.answer
       ?[step.answer,...(step.altAnswers||[])].map(a=> normalizeAnswer(a)):[];
